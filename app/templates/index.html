@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stock Barang</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .img-popup {
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .img-popup:hover {
+      opacity: 0.8;
+    }
+
+    .modal-img {
+      width: 100%;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2>Daftar Komponen</h2>
+      <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalTambah">+ Tambah Komponen</button>
+    </div>
+
+    <form class="input-group mb-3" method="GET" action="/">
+      <input type="text" class="form-control" placeholder="Cari code item / deskripsi..." name="q" value="{{ request.args.get('q', '') }}">
+      <button class="btn btn-outline-secondary" type="submit">Cari</button>
+    </form>
+
+    <table class="table table-bordered table-striped">
+      <thead class="table-dark">
+        <tr>
+          <th>Gambar</th>
+          <th>Code Item</th>
+          <th>Deskripsi Material</th>
+          <th>Brand</th>
+          <th>Peruntukan</th>
+          <th>Spesifikasi / Keterangan</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for barang in data %}
+        <tr>
+          <td>
+            {% if barang.gambar %}
+            <img src="{{ url_for('static', filename='uploads/' ~ barang.gambar) }}"
+              class="img-thumbnail img-popup"
+              style="max-width: 100px;"
+              data-bs-toggle="modal"
+              data-bs-target="#imageModal"
+              data-img="{{ url_for('static', filename='uploads/' ~ barang.gambar) }}">
+            {% else %}-{% endif %}
+          </td>
+          <td>{{ barang.code_item }}</td>
+          <td>{{ barang.description }}</td>
+          <td>{{ barang.brand }}</td>
+          <td>{{ barang.peruntukan }}</td>
+          <td>{{ barang.spesifikasi }}</td>
+          <td>
+            <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#modalEdit{{ barang.id }}">Edit</button>
+            <form action="{{ url_for('delete', id=barang.id) }}" method="POST" style="display:inline;">
+              <button type="submit" class="btn btn-danger btn-sm"
+                onclick="return confirm('Yakin ingin menghapus komponen ini?')">
+                Hapus
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Modal Tambah Komponen -->
+    <div class="modal fade" id="modalTambah" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <form class="modal-content" method="POST" action="/tambah" enctype="multipart/form-data">
+          <div class="modal-header">
+            <h5 class="modal-title">Tambah Komponen</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Code Item</label>
+                <input type="text" class="form-control" name="code_item" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Deskripsi Material</label>
+                <input type="text" class="form-control" name="description" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Brand</label>
+                <input type="text" class="form-control" name="brand">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Peruntukan</label>
+                <input type="text" class="form-control" name="peruntukan">
+              </div>
+              <div class="col-12">
+                <label class="form-label">Spesifikasi / Keterangan</label>
+                <textarea class="form-control" name="spesifikasi" rows="3"></textarea>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Gambar</label>
+                <input type="file" class="form-control" name="gambar">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Edit Komponen -->
+    {% for barang in data %}
+    <div class="modal fade" id="modalEdit{{ barang.id }}" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <form class="modal-content" method="POST" action="/edit/{{ barang.id }}" enctype="multipart/form-data">
+          <div class="modal-header">
+            <h5 class="modal-title">Edit Komponen</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Code Item</label>
+                <input type="text" class="form-control" name="code_item" value="{{ barang.code_item }}" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Deskripsi Material</label>
+                <input type="text" class="form-control" name="description" value="{{ barang.description }}" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Brand</label>
+                <input type="text" class="form-control" name="brand" value="{{ barang.brand }}">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Peruntukan</label>
+                <input type="text" class="form-control" name="peruntukan" value="{{ barang.peruntukan }}">
+              </div>
+              <div class="col-12">
+                <label class="form-label">Spesifikasi / Keterangan</label>
+                <textarea class="form-control" name="spesifikasi" rows="3">{{ barang.spesifikasi }}</textarea>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Ganti Gambar (opsional)</label>
+                <input type="file" class="form-control" name="gambar">
+                {% if barang.gambar %}
+                <div class="mt-2">
+                  <img src="{{ url_for('static', filename='uploads/' ~ barang.gambar) }}" class="img-thumbnail" style="max-width: 120px;">
+                </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary">Update</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+
+    <!-- Modal Gambar Popup -->
+    <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+          <div class="modal-body p-0">
+            <img id="popupImage" src="" class="modal-img">
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const imageModal = document.getElementById('imageModal');
+    const popupImage = document.getElementById('popupImage');
+
+    document.querySelectorAll('.img-popup').forEach(img => {
+      img.addEventListener('click', function () {
+        const imgUrl = this.getAttribute('data-img');
+        popupImage.src = imgUrl;
+      });
+    });
+  </script>
+</body>
+</html>

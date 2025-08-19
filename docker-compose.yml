@@ -1,0 +1,43 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app:/app
+    depends_on:
+      - db
+    restart: always
+
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: stockdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: always
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    command: http web:8000
+    environment:
+      - NGROK_AUTHTOKEN=30thGncuZG5XWdUtXn3L8aVYVPi_5yL9QdD51o5HLFELbYJew
+    ports:
+      - "4040:4040"
+    depends_on:
+      - web
+    restart: always
+
+  send-ngrok-email:
+    build:
+      context: .
+      dockerfile: Dockerfile.sendngrok
+    depends_on:
+      - ngrok
+    restart: "no"
+
+volumes:
+  db_data: {}
